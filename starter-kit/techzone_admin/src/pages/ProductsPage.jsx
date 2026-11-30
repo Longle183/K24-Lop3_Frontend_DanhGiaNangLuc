@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import useCategories from '../hooks/useCategories.js';
 import useProductSearch from '../hooks/useProductSearch.js';
 
-const PAGE_LIMIT = 10;
+const PAGE_LIMIT = 12;
 
 function parsePageParam(rawPage) {
   if (!rawPage) return 1;
@@ -65,12 +65,12 @@ export default function ProductsPage() {
 
     const timer = setTimeout(() => {
       updateUrlParams({ q: trimmed, page: 1 });
-    }, 400);
+    }, 300);
 
     return () => clearTimeout(timer);
   }, [searchInput, urlQ, updateUrlParams]);
 
-  const { data: products, total, loading, error, refetch } = useProductSearch({
+  const { data: products, total, loading, error, refetch, isSynced } = useProductSearch({
     q: urlQ,
     category: urlCategory,
     status: urlStatus,
@@ -81,10 +81,10 @@ export default function ProductsPage() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_LIMIT));
 
   useEffect(() => {
-    if (!loading && !error && page > totalPages) {
+    if (isSynced && !loading && !error && page > totalPages) {
       updateUrlParams({ page: totalPages }, true);
     }
-  }, [loading, error, page, totalPages, updateUrlParams]);
+  }, [isSynced, loading, error, page, totalPages, updateUrlParams]);
 
   const handleCategoryChange = (e) => {
     updateUrlParams({ category: e.target.value, page: 1 });
@@ -157,8 +157,8 @@ export default function ProductsPage() {
           aria-label="Lọc trạng thái"
         >
           <option value="">Tất cả</option>
-          <option value="active">Đang bán</option>
-          <option value="inactive">Ngừng bán</option>
+          <option value="active">Đang kinh doanh</option>
+          <option value="inactive">Ngừng kinh doanh</option>
         </select>
       </div>
 
